@@ -8,7 +8,7 @@ An agentic coding app that runs on your own hardware.
 
 ## Start the server
 
-Needs Windows or Linux and the .NET 10 SDK, or no SDK at all with [one file for Linux](#one-file-for-linux). A GPU with a Vulkan driver (NVIDIA, AMD or Intel) is used when there is one.
+Needs Windows or Linux and the .NET 10 SDK, or no SDK at all with [one file for Windows](#install-on-windows) or [Linux](#one-file-for-linux). A GPU with a Vulkan driver (NVIDIA, AMD or Intel) is used when there is one.
 
 ```
 dotnet run --project Droll.Server -c Release
@@ -22,6 +22,16 @@ dotnet run --project Droll.Server -c Release
 `--headless` starts the server without the terminal UI, with the same settings.
 
 Settings, the certificate, sessions and logs are in `%LOCALAPPDATA%\Droll`, on Linux in `~/.local/share/Droll`, or in the folder that `DROLL_DATA` names. `settings.json` contains the GitHub client secret, so do not share it.
+
+### Install on Windows
+
+This builds the server and the client as one file each, which contain everything they need, and copies them to `C:\Program Files\Droll`. Windows asks for permission to write there. Close both programs first, also to update them.
+
+```
+powershell -ExecutionPolicy Bypass -File install-windows.ps1
+```
+
+`-InstallFolder` chooses another folder, and `-SkipBuild` installs what is already in `publish/windows`. With the folder in the `PATH`, `droll` and `Droll.Server` start from everywhere.
 
 ### One file for Linux
 
