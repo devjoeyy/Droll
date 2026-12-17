@@ -31,11 +31,11 @@ This builds the server and the client as one file each, which contain everything
 powershell -ExecutionPolicy Bypass -File install-windows.ps1
 ```
 
-`-InstallFolder` chooses another folder, and `-SkipBuild` installs what is already in `publish/windows`. With the folder in the `PATH`, `droll` and `Droll.Server` start from everywhere.
+`-InstallFolder` chooses another folder, and `-SkipBuild` installs what is already in `publish/windows`. With the folder in the `PATH`, `droll` and `droll-server` start from everywhere.
 
 ### One file for Linux
 
-This makes `publish/linux/Droll.Server`, on Windows too. It is the only file to copy, and contains .NET and llama.cpp. The client works the same way, see [Start the client](#start-the-client).
+This makes `publish/linux/droll-server`, on Windows too. It is the only file to copy, and contains .NET and llama.cpp. The client works the same way, see [Start the client](#start-the-client).
 
 ```
 dotnet publish Droll.Server -p:PublishProfile=Linux
@@ -45,13 +45,13 @@ On the Linux computer (x64), here with Arch:
 
 ```
 sudo pacman -S --needed icu vulkan-icd-loader
-install -Dm755 Droll.Server ~/.local/bin/droll-server
+install -Dm755 droll-server ~/.local/bin/droll-server
 ~/.local/bin/droll-server
 ```
 
 The GPU also needs its own Vulkan driver: `nvidia-utils`, `vulkan-radeon` or `vulkan-intel`. A firewall has to let the port in, with ufw for example `sudo ufw allow 5443/tcp`.
 
-The first start unpacks about 230 MB into `~/.net/Droll.Server`. Every new version gets its own folder there, and the old ones can be deleted.
+The first start unpacks about 230 MB into `~/.net/droll-server`. Every new version gets its own folder there, and the old ones can be deleted.
 
 To run it in the background once everything is set up, create `~/.config/systemd/user/droll.service`:
 

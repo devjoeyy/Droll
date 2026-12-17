@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $projects = 'Droll.Client', 'Droll.Server'
-$programs = 'droll.exe', 'Droll.Server.exe'
+$programs = 'droll.exe', 'droll-server.exe'
 $buildFolder = Join-Path $PSScriptRoot 'publish\windows'
 
 function Build-Programs {
