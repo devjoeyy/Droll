@@ -40,6 +40,30 @@ public class OutputRouterTests
         Assert.Equal("Reading ", Assert.IsType<ContentDelta>(Assert.Single(output)).Text);
     }
 
+    [Theory]
+    [InlineData("<tools>\n{\"name\"")]
+    [InlineData("<function_call>{\"name\"")]
+    [InlineData("<function=list_files>")]
+    public void Other_openings_of_tool_calls_are_understood(string call)
+    {
+        var first = Run(new(false, true, []), "Let me look. " + call);
+        Assert.Equal((OutputRouter.Signal.ToolCall, "Let me look. "), (first.Signal, first.Content));
+
+        var router = new OutputRouter(false, true, []);
+        router.AfterToolCall();
+        Assert.Equal(OutputRouter.Signal.ToolCall, Run(router, "\n" + call).Signal);
+    }
+
+    [Theory]
+    [InlineData("<tools>\n  <hammer/>\n</tools>")]
+    [InlineData("Write <tools>")]
+    [InlineData("a <function> b")]
+    public void Similar_tags_in_an_answer_stay_text(string text)
+    {
+        var result = Run(new(false, true, []), text);
+        Assert.Equal((OutputRouter.Signal.None, text), (result.Signal, result.Content));
+    }
+
     [Fact]
     public void Tool_tags_are_text_when_there_are_no_tools() =>
         Assert.Equal("<tool_call>x", Run(new(false, false, []), "<tool_call>x").Content);

@@ -55,6 +55,30 @@ public class ChatTests(TestServer server) : IClassFixture<TestServer>
     }
 
     [ModelFact]
+    public async Task Tool_calls_with_another_opening_still_work()
+    {
+        using var client = server.CreateClient();
+        string[] imitatedCalls = ["<tools>\n{\"name\": \"read_file\", \"arguments\": {\"path\": \"FILE\"}}\n</tools>", "<function=read_file>\n<parameter=path>\nFILE\n</parameter>\n</function>"];
+        foreach (var imitated in imitatedCalls)
+        {
+            var messages = new JsonArray();
+            foreach (var file in new[] { "a.txt", "b.txt", "c.txt" })
+            {
+                messages.Add(new JsonObject { ["role"] = "user", ["content"] = $"Read {file}" });
+                messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = imitated.Replace("FILE", file) });
+            }
+            messages.Add(new JsonObject { ["role"] = "user", ["content"] = "Read notes.txt" });
+
+            var answer = await TestServer.ChatAsync(client, Request(messages.ToJsonString(), $$"""{"tools": {{Tools}}}"""));
+            var message = answer["choices"]![0]!["message"]!;
+            Assert.True(message["tool_calls"] != null, message.ToJsonString());
+            var function = message["tool_calls"]![0]!["function"]!;
+            Assert.Equal("read_file", (string)function["name"]!);
+            Assert.Equal("notes.txt", (string)JsonNode.Parse((string)function["arguments"]!)!["path"]!);
+        }
+    }
+
+    [ModelFact]
     public async Task Streams_tool_calls_in_pieces()
     {
         using var client = server.CreateClient();

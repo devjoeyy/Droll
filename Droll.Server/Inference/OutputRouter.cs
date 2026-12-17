@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Droll.Server.Inference;
 
 public class OutputRouter(bool startsThinking, bool toolsAllowed, IReadOnlyList<string> stops)
@@ -56,10 +58,11 @@ public class OutputRouter(bool startsThinking, bool toolsAllowed, IReadOnlyList<
             break;
         }
 
-        var tool = toolsAllowed ? _pending.IndexOf(PromptBuilder.ToolCallStart, StringComparison.Ordinal) : -1;
+        var opening = toolsAllowed ? ToolCallOpening.Find(_pending) : Match.Empty;
+        var tool = opening.Success ? opening.Index : -1;
         var stop = stops.Select(s => _pending.IndexOf(s, StringComparison.Ordinal)).Where(i => i >= 0).DefaultIfEmpty(-1).Min();
 
-        if (_afterToolCall && tool != 0) return PromptBuilder.ToolCallStart.StartsWith(_pending, StringComparison.Ordinal) ? Signal.None : Signal.Stop;
+        if (_afterToolCall && tool != 0) return UnfinishedToolCallOpening() == _pending.Length ? Signal.None : Signal.Stop;
 
         if (stop >= 0 && (tool < 0 || stop < tool))
         {
@@ -70,13 +73,16 @@ public class OutputRouter(bool startsThinking, bool toolsAllowed, IReadOnlyList<
         if (tool >= 0)
         {
             EmitContent(tool, output);
-            Remainder = _pending[PromptBuilder.ToolCallStart.Length..];
+            Remainder = _pending[opening.Length..];
             _pending = "";
             return Signal.ToolCall;
         }
-        EmitContent(_pending.Length - HeldBack(_pending, [.. stops, .. toolsAllowed ? [PromptBuilder.ToolCallStart] : Array.Empty<string>()]), output);
+        EmitContent(_pending.Length - Math.Max(HeldBack(_pending, [.. stops]), UnfinishedToolCallOpening()), output);
         return Signal.None;
     }
+
+    private int UnfinishedToolCallOpening() =>
+        toolsAllowed ? Math.Max(HeldBack(_pending, ToolCallOpening.Tags), ToolCallOpening.LengthWaitingForJson(_pending)) : 0;
 
     public void AfterToolCall() => _afterToolCall = true;
 
