@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lantern.Tui\Lantern.Tui.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Lantern.Tui.Components" />
+    <Using Include="Lantern.Tui.Eventing" />
+    <Using Include="Lantern.Tui.Formatting" />
+    <Using Include="Lantern.Tui.Rendering" />
+    <Using Include="Lantern.Tui.Styling" />
+  </ItemGroup>
+
+</Project>

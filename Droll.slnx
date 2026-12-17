@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="Droll.Client/Droll.Client.csproj" Id="afd49f08-5786-4c04-be4d-a9dfc9a97eb1" />
+  <Project Path="Droll.Server/Droll.Server.csproj" Id="f666f6d8-fae3-4261-8d04-135ba1f66c20" />
+  <Project Path="Droll.Shared/Droll.Shared.csproj" />
+  <Project Path="Droll.Tests/Droll.Tests.csproj" />
+  <Project Path="Lantern.Tui.Demo/Lantern.Tui.Demo.csproj" Id="183baa85-d4c0-4588-a58d-343c28ae3fd0" />
+  <Project Path="Lantern.Tui.Tests/Lantern.Tui.Tests.csproj" />
+  <Project Path="Lantern.Tui/Lantern.Tui.csproj" Id="631ac235-9d58-42a3-802b-6ba855ade03c" />
+</Solution>
